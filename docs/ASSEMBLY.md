@@ -19,8 +19,10 @@ The jig holds all 32 pins upright, on the exact positions of the 250407's socket
 can be lowered onto them and soldered. Without it the pins have to be soldered with the board
 sitting in the C64's own sockets.
 
-The holes are 1.20 mm, sized for the body of a common turned pin on an FDM printer. **Measure
-your pins first.** The notes at the top of
+The holes are 1.30 mm in a 4.5 mm plate, the same as MOSaic's jig, sized for the body of a
+common turned pin on an FDM printer. Each hole opens into a 2 mm lead-in cone on the face the
+pins go in. The STL is oriented to print that face down on the bed, feet up, with no supports;
+the cone keeps the squashed first layers clear of the pins. **Measure your pins first.** The notes at the top of
 [`pin_jig_revc.scad`](../hardware/jig/pin_jig_revc.scad) say how to change `hole_d` if yours
 differ, and the jig can be regenerated in OpenSCAD.
 

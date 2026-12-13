@@ -63,11 +63,23 @@
 // ⚠ 1.10 WAS TOO TIGHT. It was the gauge's "best comfortable fit" (2026-08-23),
 // but Carl, 2026-10-02: the holes "are too tight" -- raised 0.10 to 1.20, the
 // size MOSaic's jig (c64-ice40-6510 hardware/jig/pin_jig.scad) uses for the
-// same pin on the same printer. pin_jig_revc.3mf still wraps the 1.10 mesh:
-// re-import pin_jig_revc.stl into it before printing from the project.
-hole_d      = 1.20;
+// same pin on the same printer.
+// 2026-12-13, Carl: match MOSaic's jig (hardware/jig/pin_jig.scad), same pin,
+// same printer -- 1.20 -> 1.30 hole, 4.00 -> 4.50 plate, and the lead-in cone
+// and flat-face-down print orientation below.
+hole_d      = 1.30;
 bar_w       = 3.20;   // rib width; must exceed hole_d + 2*wall
-thickness   = 4.00;   // guide depth: more = straighter pins, harder to print
+thickness   = 4.50;   // guide depth: more = straighter pins, harder to print. MOSaic: pins came through a 4 mm plate
+
+/* [Taper] */
+// As MOSaic: straight holes "close up" at the face the pins enter, because the
+// jig PRINTS FLAT FACE DOWN (pin-entry face on the bed, feet up -- feet-down
+// would need supports) and elephant's foot squeezes the first layers. Each
+// hole opens into a cone on that face, lead_d -> hole_d over lead_h; the
+// straight guide above it (thickness - lead_h) holds the pin upright. The cone
+// overhang is ~22 deg from vertical, so it prints without support.
+lead_d      = 2.00;   // opening on the pin-entry face; 2.54 pitch leaves 0.54 between cones
+lead_h      = 1.00;
 
 /* [Feet] */
 // ⚠ WHY FEET AND NOT A THICKER JIG. Making `thickness` deep enough to swallow
@@ -76,8 +88,8 @@ thickness   = 4.00;   // guide depth: more = straighter pins, harder to print
 // `thickness` is not free -- it is the depth of a ~1.1 mm hole in FDM, where
 // quality falls off with depth faster than with diameter, which is why
 // hole_gauge.scad is printed at the jig's own thickness and says so. `hole_d`
-// is therefore not a property of the pin but of THIS pin at 4 mm deep on THAT
-// printer: raise `thickness` and the measured 1.10 no longer applies, so you
+// is therefore not a property of the pin but of THIS pin at THIS depth on THAT
+// printer: change `thickness` and the measured hole_d no longer applies, so you
 // are back at the gauge. `foot_h` touches none of it. Keeping the two apart
 // means a different pin next time is a one-parameter edit, not a re-fit.
 // Lesser reasons, in case those ever stop applying: 2 mm across the whole
@@ -178,6 +190,13 @@ assert(len([for (p = PINS)
             if (min([for (r = RIBS) seg_d(p, r[0], r[1])]) > bar_w/2 - hole_d/2) 1]) == 0,
        "a pin hole is not fully inside a rib");
 
+// the wall between neighbouring holes, and the lead-in cones (as MOSaic)
+assert(2.54 - hole_d >= 0.80, "less than 0.8 mm of wall between neighbouring holes");
+assert(2.54 - lead_d >= 0.50, "lead-in cones of neighbouring holes nearly meet");
+assert(bar_w - lead_d >= 1.00, "lead-in cone too close to the rib edge");
+assert(lead_d > hole_d, "the lead-in must be wider than the hole");
+assert(thickness - lead_h >= 2.50, "less than 2.5 mm of straight guide left");
+
 // no foot may reach a hole
 FOOT_MIN = foot_d/2 + hole_d/2 + 0.30;
 assert(len([for (f = FEET) for (p = PINS) if (d2(f, p) < FOOT_MIN) 1]) == 0,
@@ -213,9 +232,13 @@ module feet() {
 }
 
 module holes() {
-    for (p = PINS)
-        translate(concat(T(p), [-(foot_h + 1)]))
+    for (p = PINS) translate(T(p)) {
+        translate([0, 0, -(foot_h + 1)])
             cylinder(d=hole_d, h=thickness + foot_h + 2);
+        // lead-in on the flat (pin-entry, bed) face, run 0.01 past it so the cut is clean
+        translate([0, 0, thickness - lead_h])
+            cylinder(d1=hole_d, d2=lead_d + 0.02*(lead_d-hole_d)/lead_h, h=lead_h + 0.01);
+    }
 }
 
 // Additive marker, NOT a cut. A chamfer here would remove the wall around the
@@ -231,12 +254,21 @@ module orientation_tab() {
     }
 }
 
-difference() {
+module jig() difference() {
     union() { frame(); feet(); orientation_tab(); }
     holes();
 }
 
-echo(str("pins: ", len(PINS), "  feet: ", len(FEET)));
+// ⚠ PRINT ORIENTATION (as MOSaic): the STL comes out the way it prints, the
+// flat pin-entry face on the bed (z = 0) and the feet pointing up. The model
+// above is built feet-down; this turns it over (a rotation, not a mirror, so
+// the hole pattern is unchanged). print_flat = false gives the feet-down,
+// in-use pose, as the top-view render shows it.
+print_flat  = true;
+if (print_flat) rotate([180, 0, 0]) translate([0, 0, -thickness]) jig();
+else jig();
+
+echo(str("pins: ", len(PINS), "  feet: ", len(FEET), "  hole_d: ", hole_d));
 echo(str("pin field: ", max(xs)-min(xs), " x ", max(ys)-min(ys), " mm"));
 echo(str("part: ", max(xs)-min(xs) + bar_w, " x ",
                    max(ys)-min(ys) + 2*overhang + bar_w, " mm"));
