@@ -25,6 +25,9 @@ the C64's refresh cycles are simply ignored.
 > community. Build one, sell them, improve them; if you change it, share your changes under the
 > same terms (see [Licence](#licence)). If it's useful to you, please consider
 > [supporting it on Ko-fi](https://ko-fi.com/bitbarista). It funds the prototypes and test hardware.
+>
+> **Ordering boards?** Signing up to JLCPCB through [this referral link](https://jlcpcb.com/?from=PBTJYEXOJNFQR) costs you nothing
+> extra and earns the project a small credit towards new prototypes.
 
 <div align="center">
   <img src="hardware/render/revd_iso.png" alt="Rev D board, rendered: the iCE40 FPGA, the bus switch and the configuration flash on top, with turned plug pins underneath at the eight DRAM socket positions" width="700">
@@ -89,7 +92,7 @@ The board's current draw from the C64's +5 V has not yet been measured; see
 
 ## Building one
 
-1. **Order the board assembled.** [`hardware/jlcpcb-revd/ORDERING.md`](hardware/jlcpcb-revd/ORDERING.md)
+1. **Order the board assembled** from JLCPCB ([referral link](https://jlcpcb.com/?from=PBTJYEXOJNFQR)). [`hardware/jlcpcb-revd/ORDERING.md`](hardware/jlcpcb-revd/ORDERING.md)
    has the files and the settings that matter.
 2. **Fit the plug pins** with the 3D-printed jig: [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md).
 3. **Program the flash** over J12 with an FT232H: [`docs/PROGRAMMING.md`](docs/PROGRAMMING.md).
@@ -127,6 +130,9 @@ them.
 If DRAMa Free 64 is useful to you, a coffee on Ko-fi is very welcome:
 
 <a href="https://ko-fi.com/bitbarista" target="_blank"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support on Ko-fi"></a>
+
+New to JLCPCB? Signing up through [this referral link](https://jlcpcb.com/?from=PBTJYEXOJNFQR) also helps: it earns the project
+a small credit towards new prototypes, at no cost to you.
 
 ## Disclaimer
 

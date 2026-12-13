@@ -34,5 +34,5 @@ Everything else can stay at the default.
 
 U2, the SN74CBT16210 bus switch, is sometimes short of stock. Check it before ordering.
 
-If you don't have a JLCPCB account yet, [this referral link](https://jlcpcb.com/?from=PBTJYEXOJNFQR)
-supports the project.
+New to JLCPCB? Signing up through [this referral link](https://jlcpcb.com/?from=PBTJYEXOJNFQR)
+earns the project a small credit towards new prototypes, at no cost to you.
