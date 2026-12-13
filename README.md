@@ -96,6 +96,8 @@ The board's current draw from the C64's +5 V has not yet been measured; see
    has the files and the settings that matter.
 2. **Fit the plug pins** with the 3D-printed jig: [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md).
 3. **Program the flash** over J12 with an FT232H: [`docs/PROGRAMMING.md`](docs/PROGRAMMING.md).
+   Start `syn/pogo.sh --usb-last` first. It talks you through it hands-free: **seat the probe,
+   then plug the programmer's USB in last**.
 4. **Fit it.** C64 off, desolder the eight DRAMs, fit sockets, and press the board into them:
    [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md#fitting-it-in-the-c64).
 

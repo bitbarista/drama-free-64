@@ -37,6 +37,37 @@ regulators, so a board out of the C64 needs nothing else.
 You need the [IceStorm](https://github.com/YosysHQ/icestorm) tools (`iceprog`), for example
 from the [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build).
 
+Program a new board on the bench, out of the C64, with the probe seated **before** the
+programmer's USB is plugged in. [`syn/pogo.sh`](../syn/pogo.sh) talks you through it
+hands-free:
+
+1. With the programmer's USB **unplugged**, start the script:
+
+   ```
+   syn/pogo.sh --usb-last updater/out/flash-initial.bin
+   ```
+
+   If the FT232H is already plugged in, it asks you to unplug it and waits until you do.
+   From here on the script speaks each step, so your eyes and both hands can stay on the
+   probe.
+2. When it says **"seat the probe, then plug in the programmer"**, press the probe onto J12
+   and hold it still.
+3. Plug the programmer's USB in. The script sees it arrive and reads the flash ID
+   (`EF 40 15`, a Winbond W25Q16JV). It says **"contact"**, then writes and verifies the
+   image.
+4. It says **"pass"** only when the verify succeeds. Anything else is **"fail"**, and
+   nothing is written if the ID read fails.
+5. When it says **"unplug the programmer, then lift the probe"**, do exactly that, in that
+   order.
+
+If it failed, run the script again from step 1. The spoken prompts use `spd-say`
+(speech-dispatcher) if it is installed; otherwise the terminal beeps and the prompts are
+printed.
+
+With a header fitted to J12 instead of a probe, the same order applies: connect the
+programmer to J12 first, then plug its USB in. The script underneath is `flash.sh`, which can
+also be run on its own:
+
 ```
 syn/flash.sh updater/out/flash-initial.bin
 ```

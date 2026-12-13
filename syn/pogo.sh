@@ -3,6 +3,8 @@
 #
 #   syn/pogo.sh                          # syn/build/c64ram.bin, the shipped image
 #   syn/pogo.sh syn/build/diag.bin       # any other image
+#   syn/pogo.sh --usb-last updater/out/flash-initial.bin
+#                                        # a new board: seat the probe, THEN plug the USB in
 #   syn/pogo.sh --sound-test             # check the voice prompts, then exit
 #
 # Both hands are on the probe, so nothing here waits for the keyboard. The
@@ -66,17 +68,47 @@ if [ "${1:-}" = "--sound-test" ]; then
     exit 0
 fi
 
+USB_LAST=0
+if [ "${1:-}" = "--usb-last" ]; then USB_LAST=1; shift; fi
 BIN="${1:-syn/build/c64ram.bin}"
 [ -f "$BIN" ] || { echo "no such file: $BIN"; exit 1; }
 command -v iceprog >/dev/null 2>&1 || { echo "iceprog not found in ~/oss-cad-suite/bin"; exit 1; }
 
-# Preflight: everything that can be checked BEFORE you pick up the probe.
-lsusb | grep -q "0403:6014" || { echo "FT232H (0403:6014) not on USB -- plug it in"; exit 1; }
-echo "image: $BIN  $(stat -c%s "$BIN") bytes  md5 $(md5sum "$BIN" | cut -d' ' -f1)"
-
+ft232h() { lsusb | grep -q "0403:6014"; }
 read_id() {   # prints "0xEF 0x40 0x15 0x00" or nothing
     iceprog -t 2>&1 | sed -n 's/^flash ID: *//p' | head -1
 }
+
+# --usb-last: probe seated on J12 with NO power, THEN the FT232H's USB plugged in
+# (as MOSaic's pogo.sh). VPROG powers the board, so this is bench only.
+if [ "$USB_LAST" = "1" ]; then
+    echo "image: $BIN  $(stat -c%s "$BIN") bytes  md5 $(md5sum "$BIN" | cut -d' ' -f1)"
+    if ft232h; then
+        say "unplug the programmer"
+        echo "   the FT232H is on USB: UNPLUG it (the probe must be seated with no power)"
+        while ft232h; do sleep 0.5; done
+    fi
+    say "seat the probe, then plug in the programmer"
+    echo "   probe on J12 first (black = 5V on pin 1, brown = GND), held still; THEN plug the FT232H's USB in"
+    while ! ft232h; do sleep 0.3; done
+    sleep 1.5
+    id=$(read_id)
+    case "$id" in
+        "$WANT_ID"*) ;;
+        *) echo "== flash ID '$id', want '$WANT_ID': not seated, or no power -- NOTHING WRITTEN"
+           say "fail"; say "unplug the programmer, then lift the probe"; exit 1 ;;
+    esac
+    say "contact"
+    syn/flash.sh "$BIN"; RC=$?
+    [ "$RC" -eq 0 ] && say "pass" || say "fail"
+    say "unplug the programmer, then lift the probe"
+    echo "   UNPLUG THE USB FIRST, then lift the probe"
+    exit "$RC"
+fi
+
+# Preflight: everything that can be checked BEFORE you pick up the probe.
+ft232h || { echo "FT232H (0403:6014) not on USB -- plug it in"; exit 1; }
+echo "image: $BIN  $(stat -c%s "$BIN") bytes  md5 $(md5sum "$BIN" | cut -d' ' -f1)"
 seated() { case "$(read_id)" in "$WANT_ID"*) return 0 ;; *) return 1 ;; esac; }
 
 # Raw keypresses, restored on any exit.
