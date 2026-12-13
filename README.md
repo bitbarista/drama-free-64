@@ -12,8 +12,8 @@
 </div>
 
 DRAMa Free 64 replaces all eight 4164 DRAM chips of a Commodore 64 with one small board. It
-plugs straight into the eight empty DRAM sockets: no wires, no soldering on the motherboard,
-and it comes out again just as easily.
+plugs into sockets in the eight DRAM positions, with no wires and no changes to the
+motherboard beyond the sockets themselves.
 
 On the board, a Lattice iCE40UP5K FPGA holds the full 64 KB in its own on-chip SRAM. It
 listens to the C64's multiplexed DRAM bus exactly as the 4164s did (RAS, CAS, the eight
@@ -37,8 +37,9 @@ drill data, so they land in its eight DRAM sockets (U9–U12, U21–U24). The 25
 places its DRAM bank differently, and a rigid board cannot fit both, so 250425 machines are
 not supported. Check the assembly number printed on your motherboard before you build one.
 
-The DRAMs have to be in sockets. On 250407 boards they usually are; if yours are soldered in,
-fit sockets first.
+**The DRAM positions need sockets.** Commodore soldered the 4164s straight to the board, so
+all eight have to be desoldered and replaced with 16-pin DIP sockets before DRAMa Free 64 can
+be fitted. That is the only motherboard work, and the hardest part of the job.
 
 ## What's on the board
 
@@ -92,7 +93,7 @@ The board's current draw from the C64's +5 V has not yet been measured; see
    has the files and the settings that matter.
 2. **Fit the plug pins** with the 3D-printed jig: [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md).
 3. **Program the flash** over J12 with an FT232H: [`docs/PROGRAMMING.md`](docs/PROGRAMMING.md).
-4. **Fit it.** C64 off, remove the eight DRAMs and press the board into their sockets:
+4. **Fit it.** C64 off, desolder the eight DRAMs, fit sockets, and press the board into them:
    [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md#fitting-it-in-the-c64).
 
 Later firmware updates can be done **from the C64**, from a D64, with J13 fitted:
@@ -137,7 +138,7 @@ other hardware, or for any other loss.
   programmer to J12 unless you mean to program it in circuit.
 - **Check every plug pin is in its socket** before switching on, with J1 in U9 as
   [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md#fitting-it-in-the-c64) describes.
-- **Keep your original DRAMs.** They are the way back.
+- **Keep your original DRAMs.** With sockets fitted, they can go back in if you ever need them.
 
 ## Licence
 

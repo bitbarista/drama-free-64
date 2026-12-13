@@ -44,7 +44,9 @@ way refuses pins rather than misplacing them.
 ## Fitting it in the C64
 
 1. **C64 off and unplugged.**
-2. Remove the eight 4164s from U9–U12 and U21–U24, and keep them.
+2. The eight 4164s at U9–U12 and U21–U24 are normally soldered to the motherboard. Desolder
+   them and fit a 16-pin DIP socket in each position, notch the same way round as the chip it replaces. Keep the
+   DRAMs.
 3. Orientation: **J1 goes into U9's socket** (pins 1–4) and J2 into U21's; J3 and J4 go into
    the other end of the bank, U12 and U24 (pins 16 downwards). The notch of each socket marks
    its pin 1.
@@ -52,4 +54,4 @@ way refuses pins rather than misplacing them.
 5. Switch on. D1 (power) lights. D3 stays dark when all is well; if it blinks, count the
    blinks and see the table in the [README](../README.md#status-led-d3).
 
-To go back to the original RAM, pull the board out evenly and refit the DRAMs.
+To go back to the original RAM, pull the board out evenly and plug the DRAMs into the sockets.
