@@ -139,7 +139,7 @@ a small credit towards new prototypes, at no cost to you.
 DRAMa Free 64 is a hobby project, provided as is, without warranty of any kind. Building it and
 using it are at your own risk. The author accepts no responsibility for damage to your C64,
 its motherboard or original DRAMs (including damage done desoldering them or fitting sockets),
-other hardware or data, or for any other loss.
+other hardware or data, for personal injury, or for any other loss.
 
 - **Switch the C64 off** before fitting or removing the board, and before connecting a
   programmer to J12 unless you mean to program it in circuit.
