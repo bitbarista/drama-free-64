@@ -137,14 +137,17 @@ a small credit towards new prototypes, at no cost to you.
 ## Disclaimer
 
 DRAMa Free 64 is a hobby project, provided as is, without warranty of any kind. Building it and
-using it are at your own risk. The author accepts no responsibility for damage to your C64 or
-other hardware, or for any other loss.
+using it are at your own risk. The author accepts no responsibility for damage to your C64,
+its motherboard or original DRAMs (including damage done desoldering them or fitting sockets),
+other hardware or data, or for any other loss.
 
 - **Switch the C64 off** before fitting or removing the board, and before connecting a
   programmer to J12 unless you mean to program it in circuit.
 - **Check every plug pin is in its socket** before switching on, with J1 in U9 as
   [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md#fitting-it-in-the-c64) describes.
 - **Keep your original DRAMs.** With sockets fitted, they can go back in if you ever need them.
+
+The full terms are in the licences below.
 
 ## Licence
 
