@@ -1,0 +1,100 @@
+# Pin constraints - iCE40UP3K-SG48 (UP5K pin-identical)
+#
+# Bus assigned GEOMETRICALLY (EDD 5.3 makes bit order free). The top-edge
+# order was MEASURED, not reasoned: a pure perimeter-planarity argument says
+# to assign 42..48, but RAS_N enters the MIDDLE of the top edge (pin 44) from
+# U4 above, and the address bundle has to cross it. Routing 48..42 connects
+# 157/159 pads; 42..48 connects 153. Do not 'fix' this without re-measuring. RAS/CAS must reach DIFFERENT global networks; documented global
+# inputs on SG48 are 20 (G3), 35 (G0), 37 (G1), 44 (G6). RAS uses 37, NOT
+# 44: pin 44 sits in the MIDDLE of the top-edge address row, so RAS split
+# the address fan in two and consumed a lane. Pin 37 is past the whole
+# fan, and freeing 44 gives the six address bits a spare lane.
+#
+# clk is NOT a pin: internal SB_HFOSC (EDD 5.4).
+
+set_io ma[0]          48
+set_io ma[1]          47
+set_io ma[2]          46
+set_io ma[3]          45
+set_io ras_n          44
+set_io ma[4]          43
+set_io ma[5]          42
+set_io ma[6]          2
+set_io ma[7]          3
+set_io d[0]           4
+set_io d[1]           6
+set_io d[2]           9
+set_io d[3]           10
+set_io d[4]           11
+set_io d[5]           12
+set_io d[6]           13
+set_io d[7]           18
+set_io cas_n          20
+set_io we_n           23
+# -pullup yes is REQUIRED, not decorative (R1, safety audit 2026-08-10). J13 is
+# a jumper to ground with no external pull-up; without this the pin FLOATS when
+# the jumper is off. The RTL comment once claimed an internal pull-up that
+# nothing had actually requested.
+# ⚠ THE CONSEQUENCE OF LOSING THIS GOT WORSE, NOT BETTER. It used to mean BIST
+# could self-trigger and make RAM unresponsive for 13.7 ms at random -- bad, and
+# recoverable by a power cycle. This pin is now PROGRAMMING ENABLE, so a float
+# reads as "jumper fitted" and hands a published unlock key the one defence the
+# flash has. The failure is then a bricked board, not a stutter.
+# Anything that touches this line is a safety change.
+set_io -pullup yes prog_req_n     25
+set_io reset_hold_n   26
+set_io led_activity_n 27
+set_io led_bist_n     28
+# ⚠ D7 / DIAG -- PIN 31, AND THE PIN CHOICE IS NOT ARBITRARY. It went on pin 21
+# first, because that was the closest free pin to the indicator row (21.6mm
+# against 30mm). Pin 21 is on U1's BOTTOM edge, which already carried SPI_CS_N,
+# SPI_SCK, RESET_HOLD_N, CAS_N, LED_ACT_N, LED_BIST_N and the C4/C6 decoupling.
+# On four layers that costs nothing; on two it saturated the edge and stranded
+# four GND pads. Moving to pin 31 -- the empty TOP edge -- cleared all four at
+# once. Distance was the wrong criterion; edge congestion was the right one.
+# ⚠ ASSIGNED EVEN WHEN DIAG_ENABLE=0. The port exists either way and nextpnr
+# refuses an unconstrained IO, so parking it saves nothing -- and D7 is on
+# pin 31 on the Rev C board regardless. With DIAG off the driver folds to a
+# constant and the lamp is simply dark, which is already the code for 'not
+# configured'. See REVC-SPEC.md section 13.
+# ⚠ PIN 31 IS FREE AGAIN. D7 is deleted from Rev C (DEFERRED 18) and the DIAG
+# codes go to LED3 on every revision, so nothing is assigned here. Leaving it
+# unconstrained also means the FPGA never drives it.
+
+# ⚠ THE CONFIGURATION SPI PINS, CLAIMED AS USER I/O. The iCE40 uses these to
+# load itself from flash and then RELEASES them, so the fabric can drive the
+# same flash afterwards -- which is what makes a field firmware update possible
+# over the DRAM socket alone. No copper changes: these nets already exist.
+# ⚠ MISO IS NOW CLAIMED -- see set_io spi_miso below. The note that follows is
+# kept because its measurement was real; what changed is what it competed with.
+# BIST and screen_msg were removed 2026-09-05 and routed Fmax went 61.73 ->
+# 75.56 MHz, so the readback the updater needs finally fits.
+# ⚠ THE ORIGINAL NOTE SAID "MISO IS DELIBERATELY NOT CLAIMED", because handing
+# even one bit back to the C64 measured 0 of 8 seeds, best 57.07 against the
+# 57.6 gate. That was true, and it was true ABOUT the SPRAM arbitration mux that
+# served BIST and the screen writer. Both were removed on 2026-09-05; the
+# readback now measures 8 of 8 seeds, 75.49-86.17 MHz.
+# ⚠ AND IT IMMEDIATELY PAID FOR ITSELF: the readback is what found the root
+# cause of the field updater never working -- the iCE40 leaves the flash in deep
+# power-down after configuration, so it ignores every command but $AB and MISO
+# floats at $FF, which reads exactly like a dead bus. Without a way to see the
+# flash answer, that is invisible.
+set_io spi_mosi       14
+set_io spi_sck        15
+set_io spi_cs_n       16
+# ⚠ -pullup yes ON MISO, 2026-09-15, AND LATTICE DOES NOT ASK FOR IT. FPGA-TN-02006
+# Table 3.1 lists NO termination for SPI_SI; during configuration the flash is
+# always selected and driving DO, so the pin never floats. THIS DESIGN IS THE
+# EXCEPTION: after CDONE the iCE40 puts the flash to sleep, DO is released, and
+# spi_miso is a live fabric input the updater reads -- floating, whenever the
+# flash is deselected or asleep (sim/board/dcsim.py reported it). The internal
+# pull-up makes that state a defined $FF. Rev D adds R22, a 10k to +3V3, for the
+# same reason and for boards running an image without this line.
+# ⚠ SAFE ONLY BECAUSE THE UPDATER STOPPED TRUSTING $FF. Its go/no-go check used to
+# be one read of WEL, and $FF has that bit set -- so an undriven MISO passed it.
+# flash.asm's flash_check now requires the JEDEC ID and a WEL 0->1->0 toggle, which
+# no constant bus value can fake (sim/board/test_updater.py, on the real binary).
+# ⚠ MEASURED: 24 seeds with and without, Fmax identical on every seed (76.06 mean,
+# 24/24 closing). The only bitstream difference is pin 17's pull-up enable bit,
+# the same pattern as prog_req_n's on pin 25.
+set_io -pullup yes spi_miso       17

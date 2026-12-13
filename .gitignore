@@ -1,0 +1,9 @@
+# build intermediates (syn/build/c64ram.bin is committed: it is the shipped image)
+syn/build/*
+!syn/build/c64ram.bin
+__pycache__/
+# KiCad per-user and cache files, local backups
+hardware/*.kicad_prl
+hardware/fp-info-cache
+hardware/*-backups/
+*.lck

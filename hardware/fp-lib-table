@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "c64ram")(type "KiCad")(uri "${KIPRJMOD}/c64ram.pretty")(options "")(descr "Project footprints -- machined/turned pin headers for the DIP socket plugs (gen/gen_footprints.py). KiCad ships no vertical single-row machined header; see EDD 6.7."))
+)
